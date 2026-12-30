@@ -40,7 +40,7 @@ import lockfile
 from fabric import operations
 from fabric.api import task, run, env
 from fabric.network import disconnect_all, normalize
-from fabric.state import connections
+from fabric.state import connections, output as fabric_output
 from fabric.tasks import Task, execute
 
 from cyhy.core import *
@@ -55,6 +55,9 @@ from job_source import DirectoryJobSource, DatabaseJobSource
 env.command_timeout = 60
 env.keepalive = 30
 env.use_ssh_config = True
+# keep routine command echo and output out of the journal (#29)
+fabric_output.running = False
+fabric_output.stdout = False
 
 # remote files
 DONE_DIR = "runner/done"
@@ -909,7 +912,7 @@ class Commander(object):
 
 
 def main():
-    args = docopt(__doc__, version="v2.0.0")
+    args = docopt(__doc__, version="v2.0.1")
     workingDir = os.path.join(os.getcwd(), args["<working-dir>"])
     if not os.path.exists(workingDir):
         print >>sys.stderr, 'Working directory "%s" does not exist.  Attempting to create...' % workingDir
